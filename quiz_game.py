@@ -1,3 +1,4 @@
+import sqlite3
 import tkinter as tk
 import requests
 import random
@@ -16,7 +17,17 @@ class QuizApp:
         self.root.title("Python Quiz App")
         self.root.geometry("600x400")
         self.root.config(bg="#f2f2f2")
-
+        # Database setup
+        self.conn = sqlite3.connect("quiz.db")
+        self.cursor = self.conn.cursor()
+        self.cursor.execute("""
+                            CREATE TABLE IF NOT EXISTS scores (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            username TEXT,
+                            score INTEGER
+                            ) 
+                            """)
+        self.conn.commit()
         self.questions = get_questions(5)
         self.q_index = 0
         self.score = 0
@@ -70,6 +81,9 @@ class QuizApp:
             widget.destroy()
         result_text = f"Your Final Score: {self.score}/{len(self.questions)}"
         tk.Label(self.root, text=result_text, font=("Helvetica", 18, "bold"), bg="#f2f2f2").pack(pady=100)
+        def save_score(self, username, score):
+            self.cursor.execute("INSERT INTO scores (username, score) VALUES (?, ?)", (username, score))
+            self.conn.commit()
 
 # --- Run App ---
 if __name__== "__main__":
