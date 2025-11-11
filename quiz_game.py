@@ -1,122 +1,78 @@
+import tkinter as tk
+import requests
 import random
-#Question to be asked
-quiz_data = [
-    {
-        "question": "What does HTML stand for?",
-        "options": ["A. Hyperlink Text Markup Language", "B. Hyper Transfer Markup Language", "C. Hypertext Markup Language", "D. High-Level Text Markup Language"],
-        "answer": "C"
-    },
-    {
-        "question": "Which programming language is often used for web development?",
-        "options": ["A. Python", "B. Java", "C. Ruby", "D. JavaScript"],
-        "answer": "D"
-    },
-    {
-        "question": "What is the primary function of CSS in web development?",
-        "options": ["A. Data storage", "B. Styling and layout", "C. Server-side scripting", "D. Database management"],
-        "answer": "B"
-    },
-    {
-        "question": "What does the acronym SQL stand for?",
-        "options": ["A. Structured Query Language", "B. Simple Query Language", "C. Standard Query Language", "D. Sequential Query Language"],
-        "answer": "A"
-    },
-    {
-        "question": "Which programming language is often used for data analysis and scientific computing?",
-        "options": ["A. JavaScript", "B. Java", "C. Python", "D. C++"],
-        "answer": "C"
-    },
-    {
-        "question": "What does API stand for in the context of web development?",
-        "options": ["A. Application Programming Interface", "B. Advanced Programming Interface", "C. Automated Program Interaction", "D. All of the above"],
-        "answer": "A"
-    },
-    {
-        "question": "In Python, which keyword is used to define a function?",
-        "options": ["A. define", "B. func", "C. def", "D. function"],
-        "answer": "C"
-    },
-    {
-        "question": "What is the output of the following code: `print(3 * 'Hello ')`?",
-        "options": ["A. Hello Hello Hello Hello", "B. 9", "C. Hello Hello Hello", "D. Syntax Error"],
-        "answer": "C"
-    },
-    {
-        "question": "In JavaScript, how do you declare a variable?",
-        "options": ["A. var", "B. variable", "C. let", "D. declare"],
-        "answer": "A"
-    },
-    {
-        "question": "Which data type in Python is used to represent a sequence of characters?",
-        "options": ["A. int", "B. float", "C. str", "D. list"],
-        "answer": "C"
-    },
-    {
-        "question": "What is the primary purpose of version control systems like Git?",
-        "options": ["A. To write code", "B. To run code", "C. To manage and track changes in code", "D. To execute code"],
-        "answer": "C"
-    },
-    {
-        "question": "What is the main advantage of object-oriented programming (OOP)?",
-        "options": ["A. Simplicity", "B. Reusability", "C. Procedural nature", "D. No need for functions"],
-        "answer": "B"
-    },
-    {
-        "question": "What is the HTTP status code for a successful response?",
-        "options": ["A. 200 OK", "B. 404 Not Found", "C. 500 Internal Server Error", "D. 302 Found"],
-        "answer": "A"
-    },
-    {
-        "question": "In Python, which library is commonly used for data visualization?",
-        "options": ["A. NumPy", "B. Pandas", "C. Matplotlib", "D. TensorFlow"],
-        "answer": "C"
-    },
-    {
-        "question": "What is the purpose of a constructor method in object-oriented programming?",
-        "options": ["A. To create objects", "B. To destroy objects", "C. To update objects", "D. To copy objects"],
-        "answer": "A"
-    },
-    {
-        "question": "Which of the following is not a valid Python data type?",
-        "options": ["A. int", "B. double", "C. list", "D. tuple"],
-        "answer": "B"
-    },
-    {
-        "question": "What is the result of the following Python code: `3 + '3'`?",
-        "options": ["A. 6", "B. '33'", "C. TypeError", "D. '6'"],
-        "answer": "C"
-    },
-    {
-        "question": "Which programming language is often used for developing mobile applications?",
-        "options": ["A. Java", "B. Python", "C. C#", "D. PHP"],
-        "answer": "A"
-    },
-    {
-        "question": "What is the purpose of the `if` statement in programming?",
-        "options": ["A. To perform a loop", "B. To declare a function", "C. To make decisions based on conditions", "D. To define a class"],
-        "answer": "C"
-    }
-]
-#displaying content
-def ask_question(question_data):
-    print(question_data["question"])
-    for option in question_data["options"]:
-        print(option)
-    user_answer = input("Enter your answer (A,B,C,D): ").upper()
-    if user_answer == question_data["answer"]:
-        return True
-    else:
-        return False
-#main body
-if __name__=="__main__":
-    score=0
-    random.shuffle(quiz_data)
-    for i in range(1,6):
-        print(f'Question {i} of 5')
-        if ask_question(quiz_data[i]):
-            print("Correct!\n")
-            score += 1
-        else:
-            print(f"Wrong! The correct answer is {quiz_data[i]['answer']}.\n")
 
-    print(f"You scored {score}/5.")
+# --- Fetch Questions from API ---
+def get_questions(amount=5):
+    url = f"https://opentdb.com/api.php?amount={amount}&type=multiple"
+    response = requests.get(url)
+    data = response.json()
+    return data["results"]
+
+# --- Quiz Application Class ---
+class QuizApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Python Quiz App")
+        self.root.geometry("600x400")
+        self.root.config(bg="#f2f2f2")
+
+        self.questions = get_questions(5)
+        self.q_index = 0
+        self.score = 0
+
+        self.title_label = tk.Label(root, text="Welcome to the Quiz!", font=("Helvetica", 18, "bold"), bg="#f2f2f2")
+        self.title_label.pack(pady=20)
+
+        self.question_label = tk.Label(root, text="", font=("Arial", 14), wraplength=500, bg="#f2f2f2")
+        self.question_label.pack(pady=10)
+
+        self.option_buttons = []
+        for i in range(4):
+            btn = tk.Button(root, text="", width=40, font=("Arial", 12), command=lambda i=i: self.check_answer(i))
+            btn.pack(pady=5)
+            self.option_buttons.append(btn)
+
+        self.next_button = tk.Button(root, text="Next", state="disabled", command=self.next_question)
+        self.next_button.pack(pady=20)
+
+        self.display_question()
+
+    def display_question(self):
+        if self.q_index < len(self.questions):
+            q = self.questions[self.q_index]
+            question = q["question"]
+            options = q["incorrect_answers"] + [q["correct_answer"]]
+            random.shuffle(options)
+
+            self.correct_answer = q["correct_answer"]
+            self.question_label.config(text=f"Q{self.q_index + 1}: {question}")
+            for i, opt in enumerate(options):
+                self.option_buttons[i].config(text=opt, state="normal")
+            self.next_button.config(state="disabled")
+        else:
+            self.show_result()
+
+    def check_answer(self, index):
+        selected = self.option_buttons[index].cget("text")
+        if selected == self.correct_answer:
+            self.score += 1
+        for btn in self.option_buttons:
+            btn.config(state="disabled")
+        self.next_button.config(state="normal")
+
+    def next_question(self):
+        self.q_index += 1
+        self.display_question()
+
+    def show_result(self):
+        for widget in self.root.winfo_children():
+            widget.destroy()
+        result_text = f"Your Final Score: {self.score}/{len(self.questions)}"
+        tk.Label(self.root, text=result_text, font=("Helvetica", 18, "bold"), bg="#f2f2f2").pack(pady=100)
+
+# --- Run App ---
+if __name__== "__main__":
+    root = tk.Tk()
+    app = QuizApp(root)
+    root.mainloop()
